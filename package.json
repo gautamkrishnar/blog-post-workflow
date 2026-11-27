@@ -38,7 +38,7 @@
   "homepage": "https://github.com/gautamkrishnar/blog-post-workflow#readme",
   "dependencies": {
     "@actions/core": "^3.0.1",
-    "dateformat": "^5.0.3",
+    "dateformat": "^5.0.5",
     "esbuild": "^0.28.2",
     "keepalive-workflow": "^2.0.9",
     "promise-retry": "^2.0.1",
@@ -46,9 +46,9 @@
     "rss-parser": "^3.13.0"
   },
   "devDependencies": {
-    "@biomejs/biome": "2.5.7",
+    "@biomejs/biome": "2.6.9",
     "husky": "^9.1.7",
-    "mocha": "^11.8.0",
-    "start-server-and-test": "^3.0.12"
+    "mocha": "^12.0.3",
+    "start-server-and-test": "^3.0.13"
   }
 }
