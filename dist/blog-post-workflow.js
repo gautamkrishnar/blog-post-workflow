@@ -30819,10 +30819,10 @@ function dateFormat(date, mask, utc, gmt) {
     return utc ? 0 : date.getTimezoneOffset();
   };
   var _W = function W() {
-    return getWeek(date);
+    return getWeek(date, utc);
   };
   var _N = function N() {
-    return getDayOfWeek(date);
+    return getDayOfWeek(date, utc);
   };
   var flags = { d: function d() {
     return _d();
@@ -30845,7 +30845,7 @@ function dateFormat(date, mask, utc, gmt) {
   }, mmmm: function mmmm() {
     return i18n.monthNames[_m() + 12];
   }, yy: function yy() {
-    return String(y()).slice(2);
+    return pad(Math.abs(y()), 2).slice(-2);
   }, yyyy: function yyyy() {
     return pad(y(), 4);
   }, h: function h() {
@@ -30906,11 +30906,12 @@ var pad = function pad2(val) {
 };
 var getDayName = function getDayName2(_ref) {
   var y = _ref.y, m = _ref.m, d = _ref.d, _ = _ref._, dayName = _ref.dayName, _ref$short = _ref["short"], _short = _ref$short === void 0 ? false : _ref$short;
+  var setDate = _ === "getUTC" ? "setUTCDate" : "setDate";
   var today = /* @__PURE__ */ new Date();
   var yesterday = /* @__PURE__ */ new Date();
-  yesterday.setDate(yesterday[_ + "Date"]() - 1);
+  yesterday[setDate](yesterday[_ + "Date"]() - 1);
   var tomorrow = /* @__PURE__ */ new Date();
-  tomorrow.setDate(tomorrow[_ + "Date"]() + 1);
+  tomorrow[setDate](tomorrow[_ + "Date"]() + 1);
   var today_d = function today_d2() {
     return today[_ + "Date"]();
   };
@@ -30947,18 +30948,19 @@ var getDayName = function getDayName2(_ref) {
   }
   return dayName;
 };
-var getWeek = function getWeek2(date) {
-  var targetThursday = new Date(date.getFullYear(), date.getMonth(), date.getDate());
-  targetThursday.setDate(targetThursday.getDate() - (targetThursday.getDay() + 6) % 7 + 3);
-  var firstThursday = new Date(targetThursday.getFullYear(), 0, 4);
-  firstThursday.setDate(firstThursday.getDate() - (firstThursday.getDay() + 6) % 7 + 3);
-  var ds = targetThursday.getTimezoneOffset() - firstThursday.getTimezoneOffset();
-  targetThursday.setHours(targetThursday.getHours() - ds);
+var getWeek = function getWeek2(date, utc) {
+  var targetThursday = new Date(date);
+  targetThursday.setUTCFullYear(utc ? date.getUTCFullYear() : date.getFullYear(), utc ? date.getUTCMonth() : date.getMonth(), utc ? date.getUTCDate() : date.getDate());
+  targetThursday.setUTCHours(0, 0, 0, 0);
+  targetThursday.setUTCDate(targetThursday.getUTCDate() - (targetThursday.getUTCDay() + 6) % 7 + 3);
+  var firstThursday = new Date(targetThursday);
+  firstThursday.setUTCMonth(0, 4);
+  firstThursday.setUTCDate(firstThursday.getUTCDate() - (firstThursday.getUTCDay() + 6) % 7 + 3);
   var weekDiff = (targetThursday - firstThursday) / (864e5 * 7);
   return 1 + Math.floor(weekDiff);
 };
-var getDayOfWeek = function getDayOfWeek2(date) {
-  var dow = date.getDay();
+var getDayOfWeek = function getDayOfWeek2(date, utc) {
+  var dow = utc ? date.getUTCDay() : date.getDay();
   if (dow === 0) {
     dow = 7;
   }
