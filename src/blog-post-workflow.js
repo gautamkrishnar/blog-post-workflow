@@ -259,7 +259,7 @@ for (const siteUrl of feedList) {
 	);
 }
 
-const runWorkflow = async () => {
+const runWorkflow = async ({ pull = !process.env.TEST_MODE } = {}) => {
 	// Processing the generated promises
 	await Promise.allSettled(promiseArray)
 		.then((results) => {
@@ -333,7 +333,14 @@ const runWorkflow = async () => {
 			postsArray = postsArray.slice(0, TOTAL_POST_COUNT);
 			if (postsArray.length > 0) {
 				try {
-					if (!process.env.TEST_MODE) {
+					const outputOnly = core.getInput('output_only') !== 'false';
+					if (pull) {
+						// A rebase pull can fail on a dirty index before the write step.
+						if (!SKIP_COMMITS && !outputOnly) {
+							for (const file of README_FILE_PATH_LIST) {
+								await warnAboutExistingEdits(file);
+							}
+						}
 						await exec('git', ['config', 'pull.rebase', 'true'], {
 							stdio: ['pipe', 'pipe', 'pipe'],
 						});
@@ -415,7 +422,6 @@ const runWorkflow = async () => {
 					}, '');
 
 					// Output only mode
-					const outputOnly = core.getInput('output_only') !== 'false';
 					if (outputOnly) {
 						// Sets output as output as `results` variable in github action
 						core.info(
@@ -443,9 +449,6 @@ const runWorkflow = async () => {
 						const newReadme = buildReadme(readmeData, postListMarkdown);
 						// if there's change in readme file update it
 						if (newReadme !== readmeData) {
-							if (!SKIP_COMMITS && !process.env.TEST_MODE) {
-								await warnAboutExistingEdits(README_FILE_PATH);
-							}
 							core.info(`Writing to ${README_FILE_PATH}`);
 							fs.writeFileSync(README_FILE_PATH, newReadme);
 							changedReadmeCount = changedReadmeCount + 1;
