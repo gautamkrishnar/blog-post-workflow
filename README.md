@@ -96,12 +96,13 @@ This workflow has additional options that you can use to customize it for your u
 
 ### Existing README edits
 
-When automatic commits are enabled, the workflow checks a tracked README
-against HEAD just before rewriting its feed block. For example, if an earlier
-step changed the heading, a warning points to the first added line because
-the later commit stages the whole file. For a deletion-only edit, the warning
-reports the old line on HEAD. This check is advisory and does not change what
-is committed. Set `skip_commit: true` to manage staging yourself.
+With automatic commits enabled, the workflow checks each tracked README
+against HEAD before pulling changes. For example, if an earlier step changed
+a heading, a warning points to the first added line. A deletion-only change
+reports the old line on HEAD. A rebase pull can reject these edits before
+the workflow knows whether the feed block needs updating. If the pull
+succeeds, the later commit can include unrelated edits to the same file.
+The warning does not stash edits or change how Git handles them.
 
 ## Advanced usage examples
 

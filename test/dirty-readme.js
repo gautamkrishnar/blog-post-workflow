@@ -14,6 +14,7 @@ describe('dirty README before pull', () => {
 				PATH: process.env.PATH,
 				SystemRoot: process.env.SystemRoot,
 				HOME: cwd,
+				LC_ALL: 'C',
 				GIT_CONFIG_NOSYSTEM: '1',
 				GIT_ALLOW_PROTOCOL: 'file',
 				INPUT_README_PATH: 'README.md',
