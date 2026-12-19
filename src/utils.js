@@ -1,5 +1,6 @@
 import { spawn } from 'node:child_process';
 import * as core from '@actions/core';
+import { patchCoordinates } from '@mattbusel/throng-review/coordinates';
 
 /**
  * Executes a command and returns its result as promise
@@ -96,6 +97,52 @@ const truncateString = (str, length) => {
 	return truncatedString === trimmedString
 		? trimmedString
 		: `${truncatedString.trim()}...`;
+};
+
+// The later git add stages the whole file, including edits from earlier steps.
+// Inspect it before replacing the generated block. Never log the patch itself.
+const warnAboutExistingEdits = async (
+	file,
+	execFn = exec,
+	warn = core.warning,
+) => {
+	try {
+		const { outputData } = await execFn(
+			'git',
+			[
+				'diff',
+				'--no-color',
+				'--no-textconv',
+				'--no-ext-diff',
+				'--unified=0',
+				'HEAD',
+				'--',
+				`:(literal)${file}`,
+			],
+			{ stdio: ['ignore', 'pipe', 'pipe'] },
+		);
+		let removed;
+		for (const row of patchCoordinates(outputData)) {
+			if (row.type === 'added') {
+				warn(
+					'This README already has edits that may be committed or overwritten by the feed update.',
+					{ file, startLine: row.newLine },
+				);
+				return;
+			}
+			if (row.type === 'removed') removed ??= row.oldLine;
+		}
+		if (removed)
+			warn(
+				`This README already has a deletion at HEAD line ${removed} that may be committed with the feed update.`,
+				{ file },
+			);
+	} catch {
+		warn(
+			'Unable to check this README for existing edits before the feed update.',
+			{ file },
+		);
+	}
 };
 
 /**
@@ -242,4 +289,5 @@ export {
 	getParameterisedTemplate,
 	truncateString,
 	updateAndParseCompoundParams,
+	warnAboutExistingEdits,
 };

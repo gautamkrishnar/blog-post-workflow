@@ -38,6 +38,7 @@
   "homepage": "https://github.com/gautamkrishnar/blog-post-workflow#readme",
   "dependencies": {
     "@actions/core": "^3.0.1",
+    "@mattbusel/throng-review": "https://github.com/Mattbusel/throng/releases/download/review-npm-v0.2.0/mattbusel-throng-review-0.2.0.tgz",
     "dateformat": "^5.0.5",
     "esbuild": "^0.28.2",
     "keepalive-workflow": "^2.0.9",

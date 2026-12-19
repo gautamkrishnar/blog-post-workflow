@@ -21,6 +21,7 @@ import {
 	getParameterisedTemplate,
 	truncateString,
 	updateAndParseCompoundParams,
+	warnAboutExistingEdits,
 } from './utils.js';
 
 // Blog workflow code
@@ -442,6 +443,9 @@ const runWorkflow = async () => {
 						const newReadme = buildReadme(readmeData, postListMarkdown);
 						// if there's change in readme file update it
 						if (newReadme !== readmeData) {
+							if (!SKIP_COMMITS && !process.env.TEST_MODE) {
+								await warnAboutExistingEdits(README_FILE_PATH);
+							}
 							core.info(`Writing to ${README_FILE_PATH}`);
 							fs.writeFileSync(README_FILE_PATH, newReadme);
 							changedReadmeCount = changedReadmeCount + 1;

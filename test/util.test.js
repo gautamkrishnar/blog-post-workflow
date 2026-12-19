@@ -6,10 +6,49 @@ import {
 	getParameterisedTemplate,
 	truncateString,
 	updateAndParseCompoundParams,
+	warnAboutExistingEdits,
 } from '../src/utils.js';
 
 // Skip utils check on dist tests because it is a bundle that do not export these functions
 if (process.env.DIST !== 'true') {
+	describe('existing README edits', () => {
+		const preview = async (patch) => {
+			const warnings = [];
+			await warnAboutExistingEdits(
+				'docs/[en].md',
+				async (cmd, args) => {
+					assert.equal(cmd, 'git');
+					assert.equal(args.at(-1), ':(literal)docs/[en].md');
+					return { outputData: patch };
+				},
+				(text, location) => warnings.push({ text, location }),
+			);
+			return warnings;
+		};
+
+		it('points to the working-tree edit without leaking its text', async () => {
+			const warnings = await preview(
+				'@@ -4,2 +9,2 @@\n context\n-secret\n+private',
+			);
+			assert.equal(warnings.length, 1);
+			assert.deepEqual(warnings[0].location, {
+				file: 'docs/[en].md',
+				startLine: 10,
+			});
+			assert.ok(!warnings[0].text.includes('private'));
+		});
+
+		it('describes a deletion on HEAD without inventing a working-tree line', async () => {
+			const warnings = await preview('@@ -4 +3,0 @@\n-old');
+			assert.match(warnings[0].text, /HEAD line 4/);
+			assert.deepEqual(warnings[0].location, { file: 'docs/[en].md' });
+		});
+
+		it('stays quiet on a clean checkout', async () => {
+			assert.deepEqual(await preview(''), []);
+		});
+	});
+
 	describe('truncateString', () => {
 		it('should return the original string if its length is less than or equal to the specified length', () => {
 			const result = truncateString('Hello', 10);

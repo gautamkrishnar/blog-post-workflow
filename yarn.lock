@@ -293,6 +293,10 @@
   dependencies:
     "@hapi/hoek" "^11.0.2"
 
+"@mattbusel/throng-review@https://github.com/Mattbusel/throng/releases/download/review-npm-v0.2.0/mattbusel-throng-review-0.2.0.tgz":
+  version "0.2.0"
+  resolved "https://github.com/Mattbusel/throng/releases/download/review-npm-v0.2.0/mattbusel-throng-review-0.2.0.tgz#3086372b0a5a7e47490f16e39430989a46319ba3"
+
 "@octokit/auth-token@^4.0.0":
   version "4.0.0"
   resolved "https://registry.npmjs.org/@octokit/auth-token/-/auth-token-4.0.0.tgz#40d203ea827b9f17f42a29c6afb93b7745ef80c7"
